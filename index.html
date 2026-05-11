@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hàm số đồng biến - nghịch biến</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body{
+      background: linear-gradient(to right,#dbeafe,#eff6ff);
+      font-family: Arial, sans-serif;
+    }
+
+    .card:hover{
+      transform: scale(1.03);
+      transition: 0.2s;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div class="bg-white shadow-2xl rounded-3xl p-8 w-full max-w-4xl">
+
+  <h1 class="text-3xl font-bold text-center text-blue-700 mb-4">
+    Luyện tập: Hàm số đồng biến – nghịch biến
+  </h1>
+
+  <p class="text-center text-lg text-gray-700 mb-6">
+    Quan sát đồ thị và xác định tính đồng biến hoặc nghịch biến của hàm số.
+  </p>
+
+  <div class="flex justify-between mb-6">
+    <div class="text-green-700 text-xl font-bold">
+      Điểm: <span id="score">0</span>
+    </div>
+
+    <div class="text-red-600 text-xl font-bold">
+      Câu: <span id="number">1</span>/8
+    </div>
+  </div>
+
+  <div class="bg-blue-50 rounded-2xl p-6 mb-6">
+
+    <h2 id="question"
+        class="text-2xl text-center font-bold text-blue-800 mb-4">
+    </h2>
+
+    <div class="flex justify-center">
+      <img id="graph"
+           class="rounded-2xl shadow-lg w-full md:w-2/3">
+    </div>
+
+  </div>
+
+  <div id="options"
+       class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  </div>
+
+  <div id="feedback"
+       class="text-center mt-6 text-2xl font-bold">
+  </div>
+
+  <div class="text-center mt-8">
+
+    <button onclick="nextQuestion()"
+            id="nextBtn"
+            class="hidden bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl text-lg">
+      Câu tiếp theo
+    </button>
+
+  </div>
+
+  <div id="finalScreen"
+       class="hidden text-center mt-8">
+
+    <h2 class="text-4xl font-bold text-purple-700 mb-4">
+      Hoàn thành!
+    </h2>
+
+    <p class="text-2xl mb-4">
+      Bạn đạt <span id="finalScore"></span>/8 điểm
+    </p>
+
+    <button onclick="restartGame()"
+            class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-2xl text-lg">
+      Chơi lại
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"Đồ thị dưới đây biểu diễn hàm số như thế nào?",
+image:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Increasing.svg",
+options:[
+"Hàm số đồng biến",
+"Hàm số nghịch biến",
+"Hàm số không đổi",
+"Không xác định"
+],
+answer:"Hàm số đồng biến"
+},
+
+{
+question:"Quan sát đồ thị sau:",
+image:"https://upload.wikimedia.org/wikipedia/commons/5/58/Decreasing.svg",
+options:[
+"Hàm số đồng biến",
+"Hàm số nghịch biến",
+"Hàm số bậc hai",
+"Hàm số không xác định"
+],
+answer:"Hàm số nghịch biến"
+},
+
+{
+question:"Khi đi từ trái sang phải mà đồ thị đi lên thì:",
+image:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Increasing.svg",
+options:[
+"Hàm số đồng biến",
+"Hàm số nghịch biến",
+"Hàm số không xác định",
+"Không có đáp án"
+],
+answer:"Hàm số đồng biến"
+},
+
+{
+question:"Khi đi từ trái sang phải mà đồ thị đi xuống thì:",
+image:"https://upload.wikimedia.org/wikipedia/commons/5/58/Decreasing.svg",
+options:[
+"Hàm số đồng biến",
+"Hàm số nghịch biến",
+"Hàm số hằng",
+"Không xác định"
+],
+answer:"Hàm số nghịch biến"
+},
+
+{
+question:"Đặc trưng hình học của hàm số đồng biến là:",
+image:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Increasing.svg",
+options:[
+"Đồ thị đi lên từ trái sang phải",
+"Đồ thị đi xuống từ trái sang phải",
+"Đồ thị song song Ox",
+"Đồ thị cắt Oy"
+],
+answer:"Đồ thị đi lên từ trái sang phải"
+},
+
+{
+question:"Đặc trưng hình học của hàm số nghịch biến là:",
+image:"https://upload.wikimedia.org/wikipedia/commons/5/58/Decreasing.svg",
+options:[
+"Đồ thị đi lên",
+"Đồ thị đi xuống từ trái sang phải",
+"Đồ thị nằm ngang",
+"Đồ thị đối xứng"
+],
+answer:"Đồ thị đi xuống từ trái sang phải"
+},
+
+{
+question:"Quan sát đồ thị sau:",
+image:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Increasing.svg",
+options:[
+"Hàm số tăng dần",
+"Hàm số giảm dần",
+"Hàm số hằng",
+"Hàm số bậc hai"
+],
+answer:"Hàm số tăng dần"
+},
+
+{
+question:"Quan sát đồ thị sau:",
+image:"https://upload.wikimedia.org/wikipedia/commons/5/58/Decreasing.svg",
+options:[
+"Hàm số tăng dần",
+"Hàm số giảm dần",
+"Hàm số không xác định",
+"Hàm số chẵn"
+],
+answer:"Hàm số giảm dần"
+}
+
+];
+
+let current=0;
+let score=0;
+
+function loadQuestion(){
+
+document.getElementById("feedback").innerHTML="";
+document.getElementById("nextBtn").classList.add("hidden");
+
+const q=questions[current];
+
+document.getElementById("question").innerText=q.question;
+document.getElementById("graph").src=q.image;
+document.getElementById("number").innerText=current+1;
+
+const optionsDiv=document.getElementById("options");
+
+optionsDiv.innerHTML="";
+
+q.options.forEach(option=>{
+
+const btn=document.createElement("button");
+
+btn.innerText=option;
+
+btn.className="card bg-white border-2 border-blue-300 hover:bg-blue-100 p-4 rounded-2xl text-lg font-semibold";
+
+btn.onclick=()=>checkAnswer(option);
+
+optionsDiv.appendChild(btn);
+
+});
+
+}
+
+function checkAnswer(selected){
+
+const correct=questions[current].answer;
+
+const feedback=document.getElementById("feedback");
+
+const buttons=document.querySelectorAll("#options button");
+
+buttons.forEach(btn=>btn.disabled=true);
+
+if(selected===correct){
+
+feedback.innerHTML="✅ Chính xác!";
+feedback.className="text-center mt-6 text-2xl font-bold text-green-600";
+
+score++;
+
+}else{
+
+feedback.innerHTML=`❌ Sai rồi! Đáp án đúng là: ${correct}`;
+feedback.className="text-center mt-6 text-2xl font-bold text-red-600";
+
+}
+
+document.getElementById("score").innerText=score;
+
+document.getElementById("nextBtn").classList.remove("hidden");
+
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current<questions.length){
+
+loadQuestion();
+
+}else{
+
+showFinal();
+
+}
+
+}
+
+function showFinal(){
+
+document.getElementById("question").style.display="none";
+document.getElementById("graph").style.display="none";
+document.getElementById("options").style.display="none";
+document.getElementById("feedback").style.display="none";
+document.getElementById("nextBtn").style.display="none";
+
+document.getElementById("finalScreen").classList.remove("hidden");
+
+document.getElementById("finalScore").innerText=score;
+
+}
+
+function restartGame(){
+
+current=0;
+score=0;
+
+document.getElementById("score").innerText=score;
+
+document.getElementById("question").style.display="block";
+document.getElementById("graph").style.display="block";
+document.getElementById("options").style.display="grid";
+document.getElementById("feedback").style.display="block";
+
+document.getElementById("finalScreen").classList.add("hidden");
+
+loadQuestion();
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
